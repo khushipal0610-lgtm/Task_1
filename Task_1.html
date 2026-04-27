@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>Khushi Pal | Interactive Portfolio Experience</title>
+
+  <style>
+    /* 🌟 Google Fonts & Reset */
+    @import url('https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,500;14..32,600;14..32,700&display=swap');
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #0a0c15;  /* deep dark base for canvas glow */
+      color: #1e1f2c;
+      line-height: 1.5;
+      overflow-x: hidden;
+      min-height: 100vh;
+      position: relative;
+    }
+
+    /* ----- CANVAS (animated particle network) ----- */
+    #particle-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      z-index: 0;
+      pointer-events: none;  /* allows clicking through to buttons/links */
+      will-change: transform;
+    }
+
+    /* ----- MAIN CONTENT (above canvas) ----- */
+    .content-wrapper {
+      position: relative;
+      z-index: 2;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    /* 🪄 Header with modern glass + animated underline glow */
+    header {
+      background: rgba(18, 20, 35, 0.65);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+      color: white;
+      text-align: center;
+      padding: 50px 20px 45px;
+      box-shadow: 0 12px 30px -10px rgba(0, 0, 0, 0.3);
+    }
+
+    header h1 {
+      font-size: 3rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      background: linear-gradient(135deg, #FFF9F0, #FFB7E6, #A0E7FF);
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: textShimmer 4s linear infinite;
+      text-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+
+    @keyframes textShimmer {
+      0% { background-position: 0% 50%; }
+      100% { background-position: 200% 50%; }
+    }
+
+    /* 🎴 Main Card — premium glass morphism + floating effect */
+    .container {
+      max-width: 850px;
+      margin: 60px auto;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(2px);
+      border-radius: 42px;
+      padding: 40px 48px;
+      box-shadow: 0 25px 45px -12px rgba(0, 0, 0, 0.3), 0 1px 2px rgba(255,255,255,0.2);
+      transition: all 0.4s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+      border: 1px solid rgba(255,255,240,0.5);
+      animation: cardFloat 6s ease-in-out infinite;
+    }
+
+    @keyframes cardFloat {
+      0% { transform: translateY(0px); }
+      50% { transform: translateY(-10px); }
+      100% { transform: translateY(0px); }
+    }
+
+    .container:hover {
+      transform: translateY(-6px) scale(1.01);
+      box-shadow: 0 30px 50px -15px rgba(0, 0, 0, 0.4);
+      background: rgba(255, 255, 255, 0.96);
+      border-color: rgba(106, 17, 203, 0.3);
+    }
+
+    h2 {
+      font-size: 1.9rem;
+      font-weight: 600;
+      background: linear-gradient(120deg, #4F46E5, #EC4899);
+      background-clip: text;
+      -webkit-background-clip: text;
+      color: transparent;
+      margin-bottom: 1rem;
+      display: inline-block;
+      position: relative;
+    }
+
+    h2::after {
+      content: '';
+      position: absolute;
+      bottom: -8px;
+      left: 0;
+      width: 60px;
+      height: 3px;
+      background: linear-gradient(90deg, #EC4899, #4F46E5);
+      border-radius: 4px;
+      transition: width 0.4s ease;
+    }
+
+    h2:hover::after {
+      width: 100%;
+    }
+
+    p {
+      font-size: 1.1rem;
+      line-height: 1.7;
+      color: #1f1f2e;
+      margin: 1.2rem 0;
+      font-weight: 500;
+    }
+
+    .highlight {
+      background: linear-gradient(145deg, #FF5F6D, #FFC371);
+      background-clip: text;
+      -webkit-background-clip: text;
+      color: transparent;
+      font-weight: 700;
+      display: inline-block;
+    }
+
+    a {
+      color: #4F46E5;
+      font-weight: 600;
+      text-decoration: none;
+      position: relative;
+      transition: all 0.2s;
+      padding: 0 2px;
+    }
+
+    a::after {
+      content: '';
+      position: absolute;
+      bottom: -2px;
+      left: 0;
+      width: 0%;
+      height: 2px;
+      background: linear-gradient(90deg, #EC4899, #6366F1);
+      transition: width 0.25s ease;
+    }
+
+    a:hover::after {
+      width: 100%;
+    }
+
+    a:hover {
+      color: #EC4899;
+      text-shadow: 0 0 4px rgba(236,72,153,0.3);
+    }
+
+    /* 🌟 Premium Interactive Button */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      background: linear-gradient(105deg, #1E1B4B, #4338CA);
+      border: none;
+      padding: 14px 32px;
+      border-radius: 50px;
+      font-size: 1rem;
+      font-weight: 600;
+      color: white;
+      cursor: pointer;
+      transition: all 0.35s ease;
+      box-shadow: 0 8px 18px rgba(67, 56, 202, 0.4);
+      letter-spacing: 0.3px;
+      backdrop-filter: blur(2px);
+      margin-top: 12px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,240,0.3), transparent);
+      transition: left 0.5s ease;
+    }
+
+    .btn:hover::before {
+      left: 100%;
+    }
+
+    .btn:hover {
+      transform: translateY(-3px) scale(1.02);
+      background: linear-gradient(105deg, #4338CA, #BE185D);
+      box-shadow: 0 15px 30px -8px #4F46E5;
+    }
+
+    .btn:active {
+      transform: translateY(2px);
+    }
+
+    /* 🕹️ Footer premium */
+    footer {
+      text-align: center;
+      color: rgba(255,255,245,0.9);
+      background: rgba(12, 10, 28, 0.7);
+      backdrop-filter: blur(12px);
+      padding: 24px 15px;
+      margin-top: 40px;
+      font-weight: 500;
+      font-size: 0.9rem;
+      border-top: 1px solid rgba(255,255,220,0.15);
+    }
+
+    footer span {
+      font-weight: 700;
+      background: linear-gradient(145deg, #FFD6E8, #FDE68A);
+      background-clip: text;
+      -webkit-background-clip: text;
+      color: transparent;
+    }
+
+    /* responsive */
+    @media (max-width: 700px) {
+      .container {
+        margin: 30px 20px;
+        padding: 28px 24px;
+      }
+      header h1 {
+        font-size: 2rem;
+      }
+      h2 {
+        font-size: 1.6rem;
+      }
+      .btn {
+        padding: 10px 24px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<canvas id="particle-canvas"></canvas>
+
+<div class="content-wrapper">
+  <header>
+    <h1>✦ Khushi Pal ✦<br><span style="font-size: 1.2rem; display: block; font-weight: normal; letter-spacing: 1px;">crafting digital wonders</span></h1>
+  </header>
+
+  <div class="container">
+    <section>
+      <h2>About Me</h2>
+      <p>Hello! I'm <span class="highlight">Khushi Pal</span>, a passionate creative developer currently shaping immersive web experiences at <strong>ApexPlanet Software Pvt. Ltd.</strong>  
+      I blend aesthetics with performance — turning ideas into living, breathing interfaces. Every line of code is a brushstroke 🎨.</p>
+    </section>
+
+    <section>
+      <h2>Connect & Explore</h2>
+      <p>Let's collaborate or just geek out on modern UI ✨ Find me on  
+        <a href="https://www.linkedin.com" target="_blank" rel="noopener">LinkedIn</a>  
+        &nbsp;|&nbsp;  
+        <a href="https://github.com" target="_blank" rel="noopener">GitHub</a>.  
+        I love sharing insights and creative frontend experiments.
+      </p>
+      <button class="btn" id="dynamicGlowBtn">✨ Ignite Experience ✨</button>
+    </section>
+  </div>
+
+  <footer>
+    © 2025 <span>Khushi Pal</span> • ApexPlanet Internship • next‑gen interactive animation
+  </footer>
+</div>
+
+<script>
+  (function() {
+    // ----------------------------------------------
+    // PRO ANIMATION: PARTICLE NETWORK + MOUSE INTERACTION
+    // ----------------------------------------------
+    const canvas = document.getElementById('particle-canvas');
+    let ctx = canvas.getContext('2d');
+
+    let particles = [];
+    let particleCount = 85;   // optimal for rich smoothness
+    let mouseX = null, mouseY = null;
+    let mouseRadius = 130;
+    let width, height;
+
+    // colors based on elegant neon + pastel fusion (dynamic)
+    let baseHues = [280, 320, 220, 180, 30];  // purple, pink, blue, teal, goldish
+    let globalColorShift = 0;
+    let animationFrameId;
+
+    // resize handler
+    function resizeCanvas() {
+      width = window.innerWidth;
+      height = window.innerHeight;
+      canvas.width = width;
+      canvas.height = height;
+      initParticles(); // re-init with new dimensions
+    }
+
+    // Particle class
+    class Particle {
+      constructor(x, y, vx, vy, size, hue, sat = 70, light = 65) {
+        this.x = x;
+        this.y = y;
+        this.vx = vx;
+        this.vy = vy;
+        this.size = size;
+        this.hue = hue;
+        this.sat = sat;
+        this.light = light;
+        this.originalHue = hue;
+      }
+
+      update() {
+        // apply mouse repulsion (pro, interactive)
+        if (mouseX !== null && mouseY !== null) {
+          let dx = this.x - mouseX;
+          let dy = this.y - mouseY;
+          let distance = Math.hypot(dx, dy);
+          if (distance < mouseRadius) {
+            let angle = Math.atan2(dy, dx);
+            let force = (mouseRadius - distance) / mouseRadius;
+            let strength = 0.6 * force;
+            this.vx += Math.cos(angle) * strength;
+            this.vy += Math.sin(angle) * strength;
+            // limit max velocity
+            let maxSpeed = 3.2;
+            if (Math.abs(this.vx) > maxSpeed) this.vx = this.vx > 0 ? maxSpeed : -maxSpeed;
+            if (Math.abs(this.vy) > maxSpeed) this.vy = this.vy > 0 ? maxSpeed : -maxSpeed;
+          }
+        }
+
+        // update position
+        this.x += this.vx;
+        this.y += this.vy;
+
+        // edge bounce with damp & wrap (elegant staying in canvas)
+        if (this.x < 0) { this.x = 0; this.vx = -this.vx * 0.95; }
+        if (this.x > width) { this.x = width; this.vx = -this.vx * 0.95; }
+        if (this.y < 0) { this.y = 0; this.vy = -this.vy * 0.95; }
+        if (this.y > height) { this.y = height; this.vy = -this.vy * 0.95; }
+
+        // slight friction for smoothness
+        this.vx *= 0.998;
+        this.vy *= 0.998;
+      }
+
+      draw(ctx, time) {
+        // dynamic hue shift based on global time for color morph ✨
+        let dynamicHue = (this.originalHue + (time * 0.1) + globalColorShift) % 360;
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+        ctx.fillStyle = `hsla(${dynamicHue}, ${this.sat}%, ${this.light}%, 0.85)`;
+        ctx.fill();
+        // small glow effect
+        ctx.shadowBlur = 8;
+        ctx.shadowColor = `hsla(${dynamicHue}, 80%, 70%, 0.6)`;
+        ctx.fill();
+        ctx.shadowBlur = 0;
+      }
+    }
+
+    function initParticles() {
+      particles = [];
+      for (let i = 0; i < particleCount; i++) {
+        let x = Math.random() * width;
+        let y = Math.random() * height;
+        let vx = (Math.random() - 0.5) * 1.4;
+        let vy = (Math.random() - 0.5) * 1.4;
+        let size = 2 + Math.random() * 5;
+        let hueSet = baseHues[Math.floor(Math.random() * baseHues.length)];
+        let sat = 55 + Math.random() * 35;
+        let light = 60 + Math.random() * 25;
+        particles.push(new Particle(x, y, vx, vy, size, hueSet, sat, light));
+      }
+    }
+
+    // draw connections between nearby particles (network effect)
+    function drawConnections(ctx, time) {
+      for (let i = 0; i < particles.length; i++) {
+        for (let j = i + 1; j < particles.length; j++) {
+          const p1 = particles[i];
+          const p2 = particles[j];
+          const dx = p1.x - p2.x;
+          const dy = p1.y - p2.y;
+          const distance = Math.hypot(dx, dy);
+          const maxDist = 135;
+          if (distance < maxDist) {
+            let opacity = (1 - distance / maxDist) * 0.5;
+            let hueLine = ( (p1.originalHue + p2.originalHue) / 2 + time * 0.2) % 360;
+            ctx.beginPath();
+            ctx.moveTo(p1.x, p1.y);
+            ctx.lineTo(p2.x, p2.y);
+            ctx.strokeStyle = `hsla(${hueLine}, 70%, 65%, ${opacity * 0.8})`;
+            ctx.lineWidth = 1.2;
+            ctx.stroke();
+          }
+        }
+      }
+    }
+
+    // animate and update canvas
+    let timeOffset = 0;
+    function animateParticles() {
+      if (!ctx) return;
+      // fade trail effect (creates smooth motion blur & dynamic atmosphere)
+      ctx.fillStyle = "rgba(10, 12, 21, 0.28)";
+      ctx.fillRect(0, 0, width, height);
+      
+      timeOffset += 0.8;
+      
+      // update all particles
+      for (let p of particles) {
+        p.update();
+      }
+      
+      // draw all particles with dynamic hue morphing
+      for (let p of particles) {
+        p.draw(ctx, timeOffset);
+      }
+      
+      // draw intelligent connecting lines
+      drawConnections(ctx, timeOffset);
+      
+      // extra ambient "glow nodes" effect: big transparent circles? just for aura
+      // subtle larger glow on mouse position 
+      if (mouseX !== null && mouseY !== null) {
+        ctx.beginPath();
+        ctx.arc(mouseX, mouseY, mouseRadius * 0.8, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(255, 220, 180, 0.04)";
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(mouseX, mouseY, mouseRadius * 0.4, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(255, 190, 130, 0.06)";
+        ctx.fill();
+      }
+      
+      animationFrameId = requestAnimationFrame(animateParticles);
+    }
+
+    // mouse move tracking for interactive repulsion
+    function onMouseMove(e) {
+      const rect = canvas.getBoundingClientRect();
+      const scaleX = canvas.width / rect.width;
+      const scaleY = canvas.height / rect.height;
+      let canvasX = (e.clientX - rect.left) * scaleX;
+      let canvasY = (e.clientY - rect.top) * scaleY;
+      canvasX = Math.min(Math.max(0, canvasX), width);
+      canvasY = Math.min(Math.max(0, canvasY), height);
+      mouseX = canvasX;
+      mouseY = canvasY;
+    }
+    
+    function onMouseLeave() {
+      mouseX = null;
+      mouseY = null;
+    }
+
+    // window resize event
+    window.addEventListener('resize', () => {
+      resizeCanvas();
+    });
+
+    // initial setup
+    resizeCanvas();
+    initParticles();
+    animateParticles();
+
+    // add listeners for interactive motion (canvas pointer events set to none, but we track window relative)
+    window.addEventListener('mousemove', onMouseMove);
+    window.addEventListener('mouseleave', onMouseLeave);
+    document.body.addEventListener('mouseleave', onMouseLeave);
+
+    // **************  BUTTON INTERACTION : SPECTACULAR COLOR WAVE & ALERT  **************
+    const igniteBtn = document.getElementById('dynamicGlowBtn');
+    if (igniteBtn) {
+      igniteBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        // 1. alert with warm message
+        alert("✨ You’re a star, Khushi! ✨\nWatch the particles dance into new colors!");
+        
+        // 2. DYNAMIC COLOR BURST: shift global color, plus randomly update particle hues attractively
+        globalColorShift = (globalColorShift + 65) % 360;
+        
+        // 3. bonus: for each particle, slightly shift original hue spectrum & sat boost temporarily
+        for (let p of particles) {
+          // add joyful vibrance
+          let newHue = (p.originalHue + 40 + Math.random() * 60) % 360;
+          p.originalHue = newHue;
+          p.sat = Math.min(88, p.sat + 12);
+          p.light = Math.min(82, p.light + 8);
+          // tiny speed boost for energy
+          p.vx += (Math.random() - 0.5) * 0.9;
+          p.vy += (Math.random() - 0.5) * 0.9;
+          let maxBoost = 2.8;
+          if (Math.abs(p.vx) > maxBoost) p.vx = p.vx > 0 ? maxBoost : -maxBoost;
+          if (Math.abs(p.vy) > maxBoost) p.vy = p.vy > 0 ? maxBoost : -maxBoost;
+        }
+        
+        // 4. add visual micro-burst effect: temporary white ripple on canvas (quick flash)
+        if (ctx) {
+          ctx.fillStyle = "rgba(255, 245, 210, 0.22)";
+          ctx.fillRect(0, 0, width, height);
+          setTimeout(() => {
+            // just a little blink resets naturally in next frames, but nice
+          }, 50);
+        }
+        
+        // 5. also create a few extra trail particles for fun (just spawn 6 floating orbs fast)
+        for (let i = 0; i < 8; i++) {
+          let randX = Math.random() * width;
+          let randY = Math.random() * height;
+          let extra = new Particle(randX, randY, (Math.random() - 0.5)*1.8, (Math.random() - 0.5)*1.8, 3 + Math.random()*4, (Math.random()*360), 75, 70);
+          particles.push(extra);
+        }
+        // limit particle count to avoid overload; remove old particles above threshold 
+        if (particles.length > 140) {
+          particles = particles.slice(-120);
+        }
+        
+        // 6. additional small animation for button: super subtle instant pulse
+        igniteBtn.style.transform = 'scale(0.97)';
+        setTimeout(() => { igniteBtn.style.transform = ''; }, 150);
+      });
+    }
+    
+    // tiny effect for header smoothness
+    const header = document.querySelector('header');
+    if (header) {
+      header.addEventListener('mousemove', (e) => {
+        let x = e.clientX / window.innerWidth;
+        let y = e.clientY / window.innerHeight;
+        header.style.background = `rgba(18, 20, 35, ${0.65 + x * 0.08})`;
+      });
+    }
+  })();
+</script>
+</body>
+</html>
